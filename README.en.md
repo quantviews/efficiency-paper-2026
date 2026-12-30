@@ -9,7 +9,8 @@ Version 2.0.0 extends the post period from 30 June to 31 December 2025: all
 panels and results are recomputed, and rows for earlier dates are unchanged. It
 also adds the data for the checks requested in peer review (Sections 6.1 and 7.1
 of the paper, plus 6.3) and drops `net_edge_scan.csv`, which the paper did not use.
-Previous archived version 1.0.0: [10.5281/zenodo.23387914](https://doi.org/10.5281/zenodo.23387914).
+Archived version 2.0.0: [10.5281/zenodo.25791266](https://doi.org/10.5281/zenodo.25791266);
+previous version 1.0.0: [10.5281/zenodo.23387914](https://doi.org/10.5281/zenodo.23387914).
 When citing the data, use the DOI of the version you worked with.
 
 One script, no setup:

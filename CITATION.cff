@@ -8,7 +8,7 @@ authors:
     email: msalihov@hse.ru
     affiliation: "НИУ ВШЭ; Институт энергетики и финансов"
 repository-code: "https://github.com/quantviews/efficiency-paper-2026"
-# DOI и дата выпуска 2.0.0 появятся после архивирования в Zenodo; DOI версии 1.0.0:
-# 10.5281/zenodo.23387914
+doi: "10.5281/zenodo.25791266"
 version: "2.0.0"
+date-released: "2026-12-30"
 license: CC-BY-4.0
