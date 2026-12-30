@@ -1,21 +1,22 @@
 {
-  "title": "Данные и код к статье «Больше розницы, не меньше эффективности: российский рынок акций после 2022 года»",
+  "title": "Данные и код к статье «Спреды сузились, стакан обмелел: ликвидность и краткосрочная эффективность российского рынка акций после 2022 года»",
   "upload_type": "dataset",
-  "description": "<p>Replication data and code for the article ‘More Retail, No Less Efficiency: The Russian Stock Market after 2022’ by Marsel Salikhov.</p><p>The package contains ticker-day measures for 60 Russian equities in 2021–2025 (5,732 observations), alternative sampling specifications, trading-rule results, figure data, experiment configuration, run manifests, reference estimates, and an independent Python replication script. A synthetic order-book snapshot example demonstrates the calculation of measures. Raw Moscow Exchange order logs and real order-book snapshots are not included.</p><p>Run <code>python replicate.py --check</code> to compare independently recomputed estimates with the reference values. Instructions are provided in Russian and English. Data are licensed under CC BY 4.0; the replication code is licensed under MIT, as specified in LICENSE-data and LICENSE.</p>",
+  "description": "<p>Replication data and code for the article “Tighter Spreads, Thinner Order Books: Liquidity and Short-Term Efficiency in the Russian Stock Market after 2022” by Marsel Salikhov.</p><p>The package contains ticker-day measures for 60 Russian equities in 2021-2025 (6,434 observations), alternative sampling specifications, trading-rule results, figure data, experiment configuration, run manifests, reference estimates, and an independent Python replication script. Version 2.0.0 extends the post period to 31 December 2025 and adds the peer-review checks: mid-month days, a base period in the second half of 2020 and linked series of renamed issuers, with order-book depth, Amihud and quote-update measures (13,920 ticker-days across all samples), as well as price impact and execution cost by order size (7,079 ticker-days). A synthetic order-book snapshot example demonstrates the calculation of measures. Raw Moscow Exchange order logs and real order-book snapshots are not included.</p><p>Run <code>python replicate.py --check</code> to compare independently recomputed estimates with the reference values. Instructions are provided in Russian and English. Data are licensed under CC BY 4.0; the replication code is licensed under MIT, as specified in LICENSE-data and LICENSE.</p>",
   "creators": [
     {
       "name": "Salikhov, Marsel",
       "affiliation": "HSE University; Institute for Energy and Finance"
     }
   ],
-  "version": "1.0.0",
+  "version": "2.0.0",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
     "market efficiency",
+    "liquidity",
+    "market depth",
     "market microstructure",
     "Russian equity market",
-    "retail investors",
     "replication data",
     "Moscow Exchange"
   ],

@@ -1,12 +1,16 @@
-# Data and code for "More Retail, No Less Efficiency"
+# Data and code for "Tighter Spreads, Thinner Order Books"
 
-Replication package for a study of short-horizon efficiency in Russian equities
-after 2022 (Russian Journal of Money and Finance). [Русская версия](README.md).
+Replication package for "Tighter Spreads, Thinner Order Books: Liquidity and
+Short-Term Efficiency in the Russian Stock Market after 2022" (Russian Journal of Money and Finance). [Русская версия](README.md).
 
 Repository: <https://github.com/quantviews/efficiency-paper-2026>.
 
-Archived version 1.0.0 on Zenodo: [10.5281/zenodo.23387914](https://doi.org/10.5281/zenodo.23387914).
-Use this version-specific DOI when citing the data.
+Version 2.0.0 extends the post period from 30 June to 31 December 2025: all
+panels and results are recomputed, and rows for earlier dates are unchanged. It
+also adds the data for the checks requested in peer review (Sections 6.1 and 7.1
+of the paper, plus 6.3) and drops `net_edge_scan.csv`, which the paper did not use.
+Previous archived version 1.0.0: [10.5281/zenodo.23387914](https://doi.org/10.5281/zenodo.23387914).
+When citing the data, use the DOI of the version you worked with.
 
 One script, no setup:
 
@@ -18,10 +22,10 @@ python replicate.py --check
 ## What is here, and what is not
 
 The raw input is the complete order and trade log of the Moscow Exchange for
-2021–2025 across 60 stocks: roughly 2.4 TB of archives. It cannot be
+2021-2025 across 60 stocks: roughly 2.4 TB of archives. It cannot be
 redistributed; access is governed by the exchange's terms. Between that raw log
 and every conclusion in the paper, however, there is one narrow layer - a
-**ticker-day panel of 5,732 rows** - and it is here in full.
+**ticker-day panel of 6,434 rows** - and it is here in full.
 
 | step | where | reproduced |
 |:--|:--|:--|
@@ -48,20 +52,27 @@ snapshots are not included: they are derived from exchange data.
 
 | file | rows | contents |
 |:--|--:|:--|
-| `data/panel_5s.csv` | 5,732 | main panel: ticker-day measures, 5 s grid |
-| `data/panel_1s.csv` | 5,732 | same on a 1 s grid (Section 7.1) |
-| `data/panel_wholeday.csv` | 5,732 | same over the whole trading day (Section 7.4) |
-| `data/price_variable.csv` | 357 | variance decomposition of the micro-price (Table 3) |
-| `data/net_edge_q15.csv` | 5,432 | trading test, 1.5-sigma entry threshold (Section 6.5) |
-| `data/net_edge_q10.csv`, `q20.csv` | 5,432 | the same at 1.0 and 2.0 sigma |
-| `data/net_edge_scan.csv` | 5,732 | sweep over the entry threshold |
-| `data/ofi_horizon.csv` | 6 | OFI R² by forecast horizon (Table 7) |
+| `data/panel_5s.csv` | 6,434 | main panel: ticker-day measures, 5 s grid |
+| `data/panel_1s.csv` | 6,434 | same on a 1 s grid (Section 7.2) |
+| `data/panel_wholeday.csv` | 6,434 | same over the whole trading day (Section 7.2) |
+| `data/price_variable.csv` | 357 | variance decomposition of the micro-price (Table 8) |
+| `data/net_edge_q15.csv` | 6,134 | trading test, 1.5-sigma entry threshold (Section 6.4) |
+| `data/net_edge_q10.csv`, `q20.csv` | 6,134 | the same at 1.0 and 2.0 sigma |
+| `data/ofi_horizon.csv` | 6 | OFI R² by forecast horizon (Table 12) |
+| `data/panel_revision.csv` | 13,920 | peer-review checks: four samples, new liquidity measures (Sections 6.1, 6.2, 7.1) |
+| `data/panel_impact.csv` | 7,079 | price impact: samples `main` and `base2020` (Section 6.1, Table 5; exploratory) |
+| `data/panel_exec_cost.csv` | 7,079 | execution cost by order size and the λ weight: same ticker-days (Sections 6.1, 6.3; exploratory) |
+| `data/linked_tiers.csv` | 3 | liquidity rank and tier of the linked series TCSG, FIVE, YNDX (FIXP keeps its tier from `universe.csv`) |
 | `data/universe.csv` | 60 | liquidity rank, tier, sector |
 | `data/example_snapshots.csv` | 6,240 | snapshot format example, synthetic |
-| `data/figure_data.xlsx` | — | data behind every figure, one sheet per figure |
-| `data/reference_numbers.json` | 630 | published values, for checking |
-| `data/efficiency.yaml` | — | experiment definition: universe, periods, seed |
-| `data/manifest_*.json` | — | run record: config hash, code version, omissions |
+| `data/figure_data.xlsx` | - | data behind every figure, one sheet per figure |
+| `data/reference_numbers.json` | 2,880 | reference values for verification |
+| `data/efficiency.yaml` | - | experiment definition: universe, periods, seed |
+| `data/efficiency_revision.yaml` | - | definition of the peer-review checks, fixed before computation |
+| `data/efficiency_impact.yaml` | - | definition of the exploratory price-impact computation and the expectation recorded before it |
+| `data/efficiency_exec_cost.yaml` | - | definition of the execution-cost computation: order sizes, monthly Rosstat CPI, λ grid, expectations recorded before it |
+| `data/revision_reference.json` | - | MOEX ISS reference: RTS index futures expiries, ticker change dates |
+| `data/manifest_*.json` | - | run record: config hash, code version, omissions |
 
 ### Panel columns
 
@@ -80,7 +91,50 @@ period; `n_obs` is the number of book snapshots the day is computed from.
 | `quoted_spread_bps` | median quoted spread over the day, bps |
 | `ofi_r2_60s`, `ofi_r2_300s` | share of future return variance explained by order-flow imbalance |
 | `realized_vol_bps` | realised volatility over the day, bps |
-| `turnover` | turnover, lots |
+| `turnover` | traded volume over the session, shares |
+
+### Peer-review panel
+
+`panel_revision.csv` has the columns of the main panel plus:
+
+| column | contents |
+|:--|:--|
+| `sample` | `main` - ticker-days of the main panel; `mid` - mid-month days (10th and 20th, expiries excluded); `base2020` - second half of 2020; `linked` - linked series of renamed issuers |
+| `secid` | trading code on that day (differs from `ticker` for linked series) |
+| `depth_best_rub`, `depth_top5_rub`, `depth_top10_rub` | daily median volume at the best level, 5 and 10 levels on both sides, RUB |
+| `depth_10bps_rub`, `depth_50bps_rub` | daily median volume within ±10 and ±50 bps of the midquote, RUB |
+| `trunc_10bps`, `trunc_50bps` | share of snapshots where 50 visible levels did not cover the band (depth is a lower bound there) |
+| `turnover_rub`, `amihud` | session turnover, RUB; Amihud measure, bps per RUB million |
+| `bbo_chg_per_min`, `bbo_px_chg_per_min` | changes of the best quotes per minute: price or size; price only |
+| `share_steps_bbo_changed` | share of 5-second intervals with at least one best-quote change |
+
+Volume in the log is in shares, so RUB = volume × price.
+
+### Price-impact panel
+
+`panel_impact.csv` covers the same ticker-days of samples `main` and `base2020`; it joins
+`panel_revision.csv` on `sample`, `period`, `ticker`, `date`.
+
+| column | contents |
+|:--|:--|
+| `beta_ofi`, `beta_ofi_alt` | slope of the log midquote change (bps) on window OFI (RUB million), 60 s and 10 s windows (Cont, Kukanov, Stoikov, 2014) |
+| `r2_ofi`, `n_windows` | R² of that regression (60 s windows) and number of windows |
+| `amihud_5m`, `amihud_5m_sum` | intraday Amihud measure over 5-minute windows: mean of ratios; Σ\|ΔP\| / Σturnover (the paper uses the latter) |
+| `n_amihud` | number of 5-minute windows with turnover |
+
+### Execution-cost panel
+
+`panel_exec_cost.csv` covers the same ticker-days of samples `main` and `base2020`;
+it joins `panel_revision.csv` on `sample`, `period`, `ticker`, `date`. The order
+size in a column name is in RUB million: `0p01` = 10 thousand, `5p0` = 5 million.
+
+| column | meaning |
+|:--|:--|
+| `cost_nom_*` | daily median cost of a market order of a nominal size: average execution price minus midquote, bp, mean of buy and sell; the order walks the visible levels of the opposite side; snapshots in which the 50 visible levels did not fill the order enter the median as the most expensive, empty if the median falls on them |
+| `cost_real_*` | the same for a size in 2021 rubles (nominal size × `cpi_ratio`) |
+| `fill_nom_*`, `fill_real_*` | share of snapshots in which the 50 visible levels filled the order |
+| `absvr5_l*` | \|VR(5)−1\| of w(λ) = m + λ(s/2)I, where I is the best-level volume imbalance; `l0p0` is the midquote, `l1p0` the micro-price (Section 6.3) |
+| `cpi_ratio` | monthly CPI relative to the 2021 average (Rosstat); depth in 2021 rubles = depth / `cpi_ratio` |
 
 An empty cell means "not defined", not zero. This matters for
 `roll_spread_bps`: substituting zero would bias the average spread downwards.
@@ -93,7 +147,7 @@ An empty cell means "not defined", not zero. This matters for
   agreement of the numbers informative.
 
 ```bash
-python replicate.py             # Tables 2-7 of the paper
+python replicate.py             # tables of the paper
 python replicate.py --check     # compare against published numbers
 python replicate.py --example   # measures computed from book snapshots
 python replicate.py --figures   # plus figures
@@ -101,22 +155,31 @@ python replicate.py --figures   # plus figures
 
 ## On confidence intervals
 
-Point estimates are deterministic and must match the published values digit for
-digit. Interval bounds and p-values are random: the bootstrap here is seeded per
-quantity rather than drawn from one stream across the whole report, as in the
-original computation. `--check` therefore compares point estimates exactly and
-p-values within four bootstrap standard errors: at p near 0.7 that noise is
-three times what it is at p = 0.05, so a round constant would be either too
-loose or too strict. Had the conclusions depended on a particular sequence of
-draws, this is where it would show.
+The `--check` option checks rounded point estimates and confidence limits
+for the main contrasts and regressions, blocks of 1-5 dates and the
+intervals used to compute δ_min. The tolerance
+for p-values is four bootstrap standard errors with a minimum of 0.01.
+Table 10 counts the eight stock-days common to the main and mid-month samples
+once, yielding 12,857 distinct stock-days. Equation (6) includes stock fixed
+effects and daily volatility. Estimates without volatility appear separately.
+
+The equivalence bound δ_min (Section 6.2) is the edge of the 90% interval divided
+by the 2021 level, i.e. a bootstrap quantile; it is compared within 0.5
+percentage points.
 
 ## How the bootstrap works
 
 **Whole dates** are resampled, not individual ticker-days. Observations within a
 day share a common market shock; resampling rows would destroy that dependence
-and produce intervals that are too narrow. The sample has 105 dates against
-5,732 rows, so the difference matters. B = 4000 replications, seed 12345; both
+and produce intervals that are too narrow. The sample has 120 dates against
+6,434 rows, so the difference matters. B = 4000 replications, seed 12345; both
 are in `data/efficiency.yaml`.
+
+Differences in means use separate draws within each period. Regressions draw
+from all dates in the estimation sample. Section 7.3 uses circular blocks of
+one to five consecutive sample dates, with uniformly sampled starting dates.
+Blocks wrap around within each period. The last block is truncated to preserve
+the number of dates in that period.
 
 The lower bound on a bootstrap p-value is 1/(B+1): the procedure cannot return
 zero, and printing "p = 0.000" would suggest an impossible event.
